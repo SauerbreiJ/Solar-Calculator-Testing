@@ -6,7 +6,7 @@ between TOPCon PV and glazed flat-plate collectors) month by month.
 Calculation chain for every month (average day, Duffie & Beckman):
   mean daily H (PVGIS TMY) -> H_o, K̄_T -> H̄_d/H̄ (Erbs, monthly) -> hourly I, I_d (Collares-Pereira & Rabl,
   Liu & Jordan) -> R_b (hour average) -> I_T (HDKR) -> incidence angle modifiers -> collector / module models
-  -> monthly heat and electricity -> comparison with the measured demand (Mika et al. 2025).
+  -> monthly heat and electricity -> comparison with the measured demand of 2023 (Mika et al. 2025).
 
 Pure Python (no Streamlit). Reuses the radiation functions of this app.
 """
@@ -43,19 +43,13 @@ def load_inputs(path=DATA):
 
 
 # ------------------------------------------------------------------ demand
-def typical_year_demand(inp):
+def demand_2023(inp):
     """
-    Monthly typical-year demand [MWh] from the 25 measured months (Jul 2022 – Jul 2024):
-    mean of all measured values of the same calendar month.
+    Measured monthly demand of 2023 [MWh]: heat and electricity, from the labelled monthly totals in
+    Mika et al. (2025), Figs. 6 and 7. 2023 is the only complete calendar year of the measurements.
     """
-    labels = inp["demand_fig2"]["labels"]
-    roman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]
-    heat, el = [[] for _ in range(12)], [[] for _ in range(12)]
-    for lab, h, e in zip(labels, inp["demand_fig2"]["heat_MWh"], inp["demand_fig2"]["elec_MWh"]):
-        m = roman.index(lab[:-2])
-        heat[m].append(h)
-        el[m].append(e)
-    return [sum(v) / len(v) for v in heat], [sum(v) / len(v) for v in el]
+    d = inp["demand_2023"]
+    return list(d["heat_MWh"]), list(d["elec_MWh"])
 
 
 def split_heat_demand(heat, inp):
@@ -208,7 +202,7 @@ def evaluate(spec, inp, slope, x_pv=None, roof=ROOF_AREA):
     the rest flat-plate collectors. Collector area = GCR(β) × roof area.
     spec = per_m2_year(inp, slope). Returns monthly and annual results [MWh] and coverage.
     """
-    heat, el = typical_year_demand(inp)
+    heat, el = demand_2023(inp)
     dem = split_heat_demand(heat, inp)
     area = ground_cover_ratio(slope, inp["site"]["lat"]) * roof
     res = {"slope": slope, "area": area, "x_pv": x_pv, "months": []}

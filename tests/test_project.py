@@ -6,7 +6,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from solar.project import (evaluate, ground_cover_ratio, load_inputs, per_m2_year, split_heat_demand,
-                           typical_year_demand, SYS_LOSS)
+                           demand_2023, SYS_LOSS)
 from solar.collectors import PV_DEFAULT, pv_efficiency
 
 INP = load_inputs()
@@ -31,7 +31,7 @@ def test_gcr_limits():
 
 
 def test_heat_split_closes():
-    heat, _ = typical_year_demand(INP)
+    heat, _ = demand_2023(INP)
     d = split_heat_demand(heat, INP)
     for i in range(12):
         assert math.isclose(d["low"][i] + d["high"][i], heat[i], rel_tol=1e-9)

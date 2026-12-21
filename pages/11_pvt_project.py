@@ -3,7 +3,7 @@ import streamlit as st
 
 from solar.collectors import FPC_DEFAULT, PV_DEFAULT, PVT_DEFAULT
 from solar.project import (MONTHS, PEF_EL, PEF_HEAT, ROOF_AREA, best_split, evaluate, ground_cover_ratio,
-                           load_inputs, per_m2_year, split_heat_demand, typical_year_demand)
+                           load_inputs, per_m2_year, split_heat_demand, demand_2023)
 from ui.widgets import init
 
 st.title("🏊 PV/T Project: Aquapark Brochów, Wrocław")
@@ -69,12 +69,12 @@ st.caption(f"Primary energy savings = {PEF_EL} · E_el + {PEF_HEAT:.2f} · Q (el
            "condensing boiler, η = 0.95, gas PEF 1.1).")
 
 st.markdown("#### ④ Monthly demand and solar supply (configuration A)")
-heat, el = typical_year_demand(inp)
+heat, el = demand_2023(inp)
 dem = split_heat_demand(heat, inp)
 mon = pd.DataFrame({"Heat demand": heat, "Electricity demand": el,
                     "PV/T heat": [m["Q"] for m in A["months"]],
                     "PV/T electricity": [m["E_el"] for m in A["months"]]}, index=MONTHS)
-st.bar_chart(mon, stack=False)
+st.bar_chart(mon, stack=False, sort=False)
 
 with st.expander("Products and model parameters"):
     st.write(f"**PV:** {PV_DEFAULT.name}: η = {PV_DEFAULT.eta_ref:.2%}, μ = {PV_DEFAULT.mu * 100:.2f} %/K, "
