@@ -1,4 +1,4 @@
-"""Average radiation from sunshine hours (Angström-Prescott). Week 3 of the course.
+"""Average radiation from sunshine hours (Angström-Prescott).
 
 Pure Python (no Streamlit).
 """
@@ -10,7 +10,7 @@ MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", 
 # Angström-Prescott coefficients (a, b). Free inputs in the app; these are starting points.
 PRESETS = {
     "Generic (Page): a = 0.25, b = 0.50": (0.25, 0.50),
-    "Madison, WI (lecture example): a = 0.30, b = 0.34": (0.30, 0.34),
+    "Madison, WI: a = 0.30, b = 0.34": (0.30, 0.34),
     "Custom": None,
 }
 

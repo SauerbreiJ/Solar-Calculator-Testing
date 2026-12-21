@@ -12,7 +12,7 @@ def fmt(x, d=3):
 
 
 def init(key, value):
-    """Default for a widget key (so lecture examples can overwrite it later)."""
+    """Default for a widget key (so it can be overwritten later)."""
     st.session_state.setdefault(key, value)
 
 

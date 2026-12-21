@@ -1,7 +1,7 @@
-"""Checks against the worked examples of the lecture (ESE 5509, Weeks 2-3).
+"""Checks of the angle and clear-sky functions against reference values (Duffie & Beckman, 2013).
 
 Run from the project root:  python -m pytest tests -q
-(or without pytest:        python tests/test_lecture_examples.py)
+(or without pytest:        python tests/test_reference_values.py)
 """
 import math
 import os
@@ -29,13 +29,13 @@ def close(a, b, tol):
     return abs(a - b) <= tol
 
 
-def test_week2_example3_incidence_angle():
+def test_incidence_angle():
     # Madison, 10:30 solar time, Feb 13: slope 45°, 15° west of south -> theta = 35°
     theta = berechne_solar_incidence_exakt(-14.0, -22.5, 45.0, 15.0, 43.0)
     assert close(theta, 35.0, 0.3), theta
 
 
-def test_week2_example4_zenith_angles():
+def test_zenith_angles():
     # lat 43°: a) 9:30 on Feb 13 -> 66.5°, b) 18:30 on July 1 -> 79.6°
     za = math.degrees(math.acos(cos_zenith(43.0, -14.0, -37.5)))
     zb = math.degrees(math.acos(cos_zenith(43.0, 23.1, 97.5)))
@@ -43,21 +43,21 @@ def test_week2_example4_zenith_angles():
     assert close(zb, 79.6, 0.2), zb
 
 
-def test_week2_example5_day_length():
+def test_day_length():
     # 40°N, June 16 (n = 167, delta = 23.35°) -> 14.83 h
     assert close(day_length(40.0, 23.35), 14.83, 0.01)
 
 
-def test_week2_example6_rb():
-    # Rb = cos(theta) / cos(theta_z) = 1.67 for the surface of Example 3
+def test_rb():
+    # Rb = cos(theta) / cos(theta_z) = 1.67 for the surface of the incidence-angle test
     theta = berechne_solar_incidence_exakt(-14.0, -22.5, 45.0, 15.0, 43.0)
     rb = math.cos(math.radians(theta)) / cos_zenith(43.0, -14.0, -22.5)
     assert close(rb, 1.67, 0.02), rb
 
 
-def test_week3_example2_beam_radiation():
+def test_beam_radiation():
     # Madison (270 m), Aug 22 (n = 234), 11:30 -> beam on horizontal = 702 W/m2.
-    # Lecture uses the standard atmosphere with Madison's midlatitude-summer correction.
+    # Reference uses the standard atmosphere with Madison's midlatitude-summer correction.
     n, lat, alt = 234, 43.0, 0.270
     dec = declination_deg(n)
     cz = cos_zenith(lat, dec, hour_angle_from_time(11, 30))
@@ -66,7 +66,7 @@ def test_week3_example2_beam_radiation():
     assert close(g_cb, 702.0, 3.0), g_cb
 
 
-def test_week3_example3_clear_day_total():
+def test_clear_day_total():
     # Whole clear day at Madison on Aug 22: ~22.85 MJ/m2, diffuse share 10-20 %
     _, sr, ss, rows, h_b, h_d = berechne_clear_sky_tag(43.0, 0.270, 234, "Midlatitude summer")
     assert close(ss - sr, 13.45, 0.05)

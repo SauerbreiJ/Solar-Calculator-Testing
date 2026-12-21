@@ -1,6 +1,6 @@
 """Beam / diffuse split (Erbs et al.) and daily -> hourly (Collares-Pereira & Rabl, Liu & Jordan).
 
-Week 3 of the course. Pure Python (no Streamlit). Angles in degrees, energy in MJ/m².
+Pure Python (no Streamlit). Angles in degrees, energy in MJ/m².
 """
 import math
 

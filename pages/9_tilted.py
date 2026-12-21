@@ -2,7 +2,6 @@ import pandas as pd
 import streamlit as st
 
 from solar.chain import hour_from_hourly
-from ui.examples import example_picker
 from ui.site import get_site, site_summary
 from ui.widgets import COLORS, fmt, hour_select, init, show_steps
 
@@ -10,7 +9,6 @@ st.title("📊 Radiation on a Tilted Surface")
 st.write("One hour on the tilted surface from horizontal measurements: isotropic sky (Liu & Jordan) vs. "
          "anisotropic sky (HDKR).")
 site = get_site()
-example_picker("tilted")
 site_summary(site, surface=True)
 lat, n, dec = site["lat"], site["n"], site["dec"]
 b, g, rho = site["slope"], site["azimuth"], site["rho"]

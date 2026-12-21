@@ -8,14 +8,12 @@ from solar.extraterrestrial import (
     GSC, daily_extraterrestrial, extraterrestrial_normal, hourly_extraterrestrial, spectral_split,
 )
 from solar.sunshine import MONTHS
-from ui.examples import example_picker
 from ui.site import get_site, site_summary
 from ui.widgets import hour_select, show_steps
 
 st.title("🌍 Extraterrestrial Radiation")
 st.write("Radiation at the top of the atmosphere: G_on (normal), H_o (day, horizontal), I_o (hour, horizontal).")
 site = get_site()
-example_picker("extra")
 site_summary(site)
 
 lat, dec, n = site["lat"], site["dec"], site["n"]
@@ -54,7 +52,7 @@ c1, c2 = st.columns([3, 2])
 c1.bar_chart(df, x="Month", y="H̄_o (MJ/m²)", color="#2a78d6", height=260, sort=False)
 c2.dataframe(df, hide_index=True, height=260)
 
-with st.expander("🌈 Spectral split of the solar constant (Week 2, Example 1)"):
+with st.expander("🌈 Spectral split of the solar constant "):
     s = spectral_split()
     st.dataframe(pd.DataFrame([{"Range": k, "Fraction": round(f, 3), "W/m²": round(w, 1)} for k, (f, w) in s.items()]),
                  hide_index=True)

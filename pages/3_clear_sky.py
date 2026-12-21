@@ -3,7 +3,6 @@ import streamlit as st
 
 from solar.angles import zeit_label
 from solar.clear_sky import CLIMATES, berechne_clear_sky_tag
-from ui.examples import example_picker
 from ui.site import get_site, site_summary
 from ui.widgets import COLORS, init
 
@@ -13,7 +12,6 @@ st.write(
     "summed from sunrise to sunset."
 )
 site = get_site()
-example_picker("clear")
 site_summary(site)
 st.caption(f"Elevation from the sidebar: {site['elev']:.0f} m")
 

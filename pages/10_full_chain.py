@@ -7,7 +7,7 @@ from ui.site import get_site, site_summary
 from ui.widgets import COLORS, init
 
 st.title("🔗 Full Chain: Daily H → Tilted Surface")
-st.write("All steps of Weeks 2–4 in one go: measured daily total on the horizontal → clearness index → "
+st.write("All steps in one go: measured daily total on the horizontal → clearness index → "
          "diffuse part → hourly values → R_b → radiation on the tilted surface.")
 site = get_site()
 site_summary(site, surface=True)

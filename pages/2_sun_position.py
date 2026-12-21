@@ -7,14 +7,12 @@ from solar.angles import (
     cos_zenith, equation_of_time_min, solar_azimuth,
     solar_time_correction_min, sunrise_sunset, sunset_hour_angle, zeit_label,
 )
-from ui.examples import example_picker
 from ui.site import get_site, site_summary
 from ui.widgets import show_steps, time_input
 
 st.title("🧭 Sun Position")
 st.write("Solar time, declination, hour angle, zenith/altitude, solar azimuth, sunrise, sunset and day length.")
 site = get_site()
-example_picker("sun")
 site_summary(site)
 
 solar, steps = time_input("sp", site, default="10:30")
