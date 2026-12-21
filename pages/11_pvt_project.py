@@ -1,8 +1,9 @@
+import altair as alt
 import pandas as pd
 import streamlit as st
 
 from solar.collectors import FPC_DEFAULT, PV_DEFAULT, PVT_DEFAULT
-from solar.project import (MONTHS, PEF_EL, PEF_HEAT, ROOF_AREA, best_split, evaluate, ground_cover_ratio,
+from solar.project import (DAYS, MONTHS, PEF_EL, PEF_HEAT, ROOF_AREA, best_split, evaluate, ground_cover_ratio,
                            load_inputs, per_m2_year, split_heat_demand, demand_2023)
 from ui.widgets import init
 
@@ -49,6 +50,38 @@ for i, s in enumerate(spec):
                  "FPC Q (50 °C)": s["fpc_hi"]["Q"], "T_c PV (°C)": s["pv"]["Tc"], "T_c PV/T (°C)": s["pvt"]["Tc"]})
 df = pd.DataFrame(rows).set_index("Month")
 st.dataframe(df.style.format("{:.2f}"), width="stretch")
+
+# Radiation on the collector plane by component, compared with the horizontal (kWh/m² per month)
+comp = []
+for i, s_ in enumerate(spec):
+    hrs = s_["day"]["hours"]
+    for name, key in (("Beam + circumsolar", "beam"), ("Sky diffuse", "diff"), ("Ground-reflected", "gnd")):
+        comp.append({"Month": MONTHS[i], "Component": name,
+                     "kWh/m²": sum(h[key] for h in hrs) * DAYS[i] / 1000.0})
+horiz = pd.DataFrame({"Month": MONTHS, "kWh/m²": [s_["day"]["H"] / 0.0036 * DAYS[i] / 1000.0
+                                                  for i, s_ in enumerate(spec)]})
+bars = alt.Chart(pd.DataFrame(comp)).mark_bar().encode(
+    x=alt.X("Month:N", sort=list(MONTHS), title=None),
+    y=alt.Y("kWh/m²:Q", title="kWh/m² per month"),
+    color=alt.Color("Component:N", sort=["Beam + circumsolar", "Sky diffuse", "Ground-reflected"],
+                    legend=alt.Legend(orient="bottom", title=None)),
+    order=alt.Order("Component:N", sort="ascending"),
+    tooltip=["Month", "Component", alt.Tooltip("kWh/m²:Q", format=".1f")])
+line = alt.Chart(horiz).mark_line(point=True, color="black").encode(
+    x=alt.X("Month:N", sort=list(MONTHS)), y="kWh/m²:Q",
+    tooltip=["Month", alt.Tooltip("kWh/m²:Q", format=".1f", title="Horizontal H")])
+st.altair_chart(bars + line, width="stretch")
+st.caption(f"Radiation on the collector plane by component (β = {beta}°, HDKR) compared with the horizontal "
+           "(black line, PVGIS TMY).")
+
+# Cell temperature of PV and PV/T (irradiance-weighted, °C)
+tc = pd.DataFrame([{"Month": MONTHS[i], "Module": m, "T_c (°C)": s_[k]["Tc"]}
+                   for i, s_ in enumerate(spec) for m, k in (("PV", "pv"), ("PV/T", "pvt"))])
+st.altair_chart(alt.Chart(tc).mark_line(point=True).encode(
+    x=alt.X("Month:N", sort=list(MONTHS), title=None), y=alt.Y("T_c (°C):Q"),
+    color=alt.Color("Module:N", legend=alt.Legend(orient="bottom", title=None)),
+    tooltip=["Month", "Module", alt.Tooltip("T_c (°C):Q", format=".1f")]), width="stretch")
+st.caption("Irradiance-weighted cell temperature of PV (NOCT model) and PV/T (cooled by the fluid while the pump runs).")
 
 st.markdown("#### ③ Comparison of the configurations (MWh per year)")
 tab = pd.DataFrame([
