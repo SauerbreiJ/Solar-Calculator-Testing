@@ -28,6 +28,7 @@ pg = st.navigation({
     ],
     "Tools": [
         st.Page("pages/10_full_chain.py", title="Full Chain", icon="🔗"),
+        st.Page("pages/11_pvt_project.py", title="PV/T Project", icon="🏊"),
     ],
 })
 site_sidebar()
