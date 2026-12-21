@@ -1,4 +1,4 @@
-"""Radiation on a tilted surface: isotropic sky (Liu & Jordan) and HDKR. Week 4 of the course.
+"""Radiation on a tilted surface: isotropic sky (Liu & Jordan) and HDKR.
 
 Pure Python (no Streamlit). Works with hourly energies [MJ/m²] (or irradiances, same units in and out).
 """

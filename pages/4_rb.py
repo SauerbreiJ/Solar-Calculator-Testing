@@ -4,14 +4,12 @@ import pandas as pd
 import streamlit as st
 
 from solar.angles import cos_incidence, cos_zenith, rb_hour_average, rb_instant, rb_noon_south
-from ui.examples import example_picker
 from ui.site import get_site, site_summary
 from ui.widgets import fmt, hour_select, init, show_steps, time_input
 
 st.title("📐 Beam Ratio Rb")
 st.write("Rb = ratio of beam radiation on the tilted surface to beam radiation on the horizontal.")
 site = get_site()
-example_picker("rb")
 site_summary(site, surface=True)
 
 lat, dec, b, g = site["lat"], site["dec"], site["slope"], site["azimuth"]

@@ -1,4 +1,4 @@
-"""Extraterrestrial radiation: G_on, H_o (day), I_o (hour). Week 2 of the course.
+"""Extraterrestrial radiation: G_on, H_o (day), I_o (hour).
 
 Pure Python (no Streamlit).
 """
@@ -43,7 +43,7 @@ def hourly_extraterrestrial(latitude, n, w1, w2, declination=None):
 
 
 # Fraction of extraterrestrial energy below wavelength λ (WRC spectrum, D&B Table 1.3.1, selected)
-# Used for the UV / visible / IR split of Week 2, Example 1.
+# Used for the UV / visible / IR split.
 F0_LAMBDA = {0.38: 0.064, 0.78: 0.544}
 
 

@@ -3,14 +3,12 @@ import math
 import streamlit as st
 
 from solar.angles import cos_incidence, cos_zenith
-from ui.examples import example_picker
 from ui.site import get_site, site_summary
 from ui.widgets import init, show_steps, time_input
 
 st.title("☀️ Angle of Incidence")
 st.write("Angle θ between the beam radiation and the normal of a tilted surface.")
 site = get_site()
-example_picker("incidence")
 site_summary(site, surface=True)
 
 solar, steps = time_input("inc", site, default="10:30")
@@ -18,7 +16,7 @@ if solar is None:
     st.stop()
 
 init("inc_override", False)
-st.checkbox("Enter δ and ω directly (e.g. values given in an exam question)", key="inc_override")
+st.checkbox("Enter δ and ω directly", key="inc_override")
 dec, w = site["dec"], (solar - 12) * 15
 if st.session_state["inc_override"]:
     init("inc_dec", round(dec, 2))

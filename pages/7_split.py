@@ -3,14 +3,12 @@ import streamlit as st
 from solar.angles import sunset_hour_angle
 from solar.extraterrestrial import daily_extraterrestrial, hourly_extraterrestrial
 from solar.split import erbs_daily, erbs_daily_branch, erbs_hourly, erbs_hourly_branch, erbs_monthly
-from ui.examples import example_picker
 from ui.site import get_site, site_summary
 from ui.widgets import hour_select, init, show_steps
 
 st.title("🔀 Beam / Diffuse Split (Erbs et al.)")
 st.write("Estimate the diffuse part of the measured total radiation from the clearness index.")
 site = get_site()
-example_picker("split")
 site_summary(site)
 lat, dec, n = site["lat"], site["dec"], site["n"]
 ws = sunset_hour_angle(lat, dec)

@@ -1,6 +1,6 @@
 """Clear-sky radiation on a horizontal surface (Hottel beam + Liu & Jordan diffuse).
 
-Pure Python (no Streamlit). Method: Duffie & Beckman, Week 3 of the course.
+Pure Python (no Streamlit). Method: Duffie & Beckman (2013).
 """
 import math
 

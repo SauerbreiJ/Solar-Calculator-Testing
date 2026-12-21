@@ -91,7 +91,7 @@ def berechne_solar_incidence_exakt(declination, hour_angle, slope_angle, surface
 # ---------------------------------------------------------------------------
 
 def day_of_year(day, month):
-    """Day number n (1 Jan = 1) for a non-leap year, as in the lecture."""
+    """Day number n (1 Jan = 1) for a non-leap year."""
     days_before = (0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334)
     return days_before[month - 1] + day
 
@@ -120,7 +120,7 @@ def solar_time_correction_min(n, longitude, std_meridian):
     """
     Solar time - standard time [minutes].
     Longitudes EAST positive (Madison = -89.4°, Istanbul = +29.0°).
-    Same as the lecture formula 4(L_st - L_loc) + E with west-positive longitudes.
+    Equation: 4(L_st - L_loc) + E with west-positive longitudes.
     """
     return 4.0 * (longitude - std_meridian) + equation_of_time_min(n)
 

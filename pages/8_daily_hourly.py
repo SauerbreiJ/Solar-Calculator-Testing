@@ -4,7 +4,6 @@ import streamlit as st
 from solar.angles import declination_deg, sunset_hour_angle
 from solar.extraterrestrial import daily_extraterrestrial
 from solar.split import collares_pereira_rabl, crp_coefficients, erbs_daily, liu_jordan_rd
-from ui.examples import example_picker
 from ui.site import get_site, site_summary
 from ui.widgets import COLORS, hour_select, init, show_steps
 
@@ -12,7 +11,6 @@ st.title("⏱️ Daily → Hourly Radiation")
 st.write("Distribute a daily total over the hours: r_t (Collares-Pereira & Rabl) for the total, "
          "r_d (Liu & Jordan) for the diffuse part.")
 site = get_site()
-example_picker("hourly")
 site_summary(site)
 lat, dec, n = site["lat"], site["dec"], site["n"]
 ws = sunset_hour_angle(lat, dec)

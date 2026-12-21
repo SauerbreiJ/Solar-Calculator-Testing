@@ -2,7 +2,7 @@
 
 Called once in app.py BEFORE the page runs, so the values are available on every page
 via get_site(). Widgets get their defaults through st.session_state (no value= argument),
-so lecture examples can overwrite them (see ui/examples.py).
+so they can be preset from code.
 """
 import datetime
 import math
@@ -20,7 +20,7 @@ DEFAULTS = {
     "site_elev": 270.0,
     "site_lst": -90.0,
     "site_date": datetime.date(2026, 8, 22),
-    "site_dec_method": "Cooper (lecture)",
+    "site_dec_method": "Cooper",
     "surf_slope": 45.0,
     "surf_azimuth": 0.0,
     "surf_rho": 0.20,
@@ -74,7 +74,7 @@ def site_sidebar():
 
         st.markdown("### 📅 Date")
         st.date_input("Date", key="site_date", format="DD.MM.YYYY", label_visibility="collapsed")
-        st.radio("Declination formula", ["Cooper (lecture)", "Spencer (more accurate)"],
+        st.radio("Declination formula", ["Cooper", "Spencer (more accurate)"],
                  key="site_dec_method", horizontal=True)
         d = ss["site_date"]
         day = 28 if (d.month == 2 and d.day == 29) else d.day

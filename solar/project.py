@@ -1,9 +1,9 @@
-"""PV/T project (ESE 5509, work package ii): Aquapark Brochów, Wrocław.
+"""PV/T project: Aquapark Brochów, Wrocław.
 
 Compares configuration A (whole roof area with unglazed PV/T) with configuration B (roof area shared
 between TOPCon PV and glazed flat-plate collectors) month by month.
 
-Calculation chain for every month (average day, Duffie & Beckman / course weeks 2-4):
+Calculation chain for every month (average day, Duffie & Beckman):
   mean daily H (PVGIS TMY) -> H_o, K̄_T -> H̄_d/H̄ (Erbs, monthly) -> hourly I, I_d (Collares-Pereira & Rabl,
   Liu & Jordan) -> R_b (hour average) -> I_T (HDKR) -> incidence angle modifiers -> collector / module models
   -> monthly heat and electricity -> comparison with the measured demand (Mika et al. 2025).

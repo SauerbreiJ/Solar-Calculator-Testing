@@ -192,8 +192,7 @@ with st.expander("9. Which page do I need?"):
     st.markdown(
         """
 **The sidebar** holds the values every page shares: site (latitude, longitude, elevation, standard
-meridian), date (→ n and δ) and the surface (β, γ, ρg). Most pages also offer **📚 Load a lecture
-example**, which fills in the numbers of a slide example and shows the expected answer.
+meridian), date (→ n and δ) and the surface (β, γ, ρg).
 
 | Page | Inputs → results |
 |---|---|
@@ -210,4 +209,4 @@ example**, which fills in the numbers of a slide example and shows the expected 
         """
     )
 
-st.caption("Sources: lecture slides ESE 5509 (Weeks 1–5) and Duffie & Beckman, *Solar Engineering of Thermal Processes*.")
+st.caption("Source: Duffie & Beckman, *Solar Engineering of Thermal Processes*, 4th ed. (2013).")
