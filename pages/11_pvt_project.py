@@ -4,7 +4,7 @@ import streamlit as st
 
 from solar.collectors import FPC_DEFAULT, PV_DEFAULT, PVT_DEFAULT
 from solar.project import (DAYS, MONTHS, PEF_EL, PEF_HEAT, ROOF_AREA, best_split, evaluate, ground_cover_ratio,
-                           load_inputs, per_m2_year, split_heat_demand, demand_2023)
+                           load_inputs, per_m2_year)
 from ui.widgets import init
 
 st.title("🏊 PV/T Project: Aquapark Brochów, Wrocław")
@@ -152,13 +152,55 @@ st.dataframe(tab.style.format({"Electricity": "{:.1f}", "Heat": "{:.1f}", "Prima
 st.caption(f"Primary energy savings = {PEF_EL} · E_el + {PEF_HEAT:.2f} · Q (electricity PEF 1.9; heat from a gas "
            "condensing boiler, η = 0.95, gas PEF 1.1).")
 
-st.markdown("#### ④ Monthly demand and solar supply (configuration A)")
-heat, el = demand_2023(inp)
-dem = split_heat_demand(heat, inp)
-mon = pd.DataFrame({"Heat demand": heat, "Electricity demand": el,
-                    "PV/T heat": [m["Q"] for m in A["months"]],
-                    "PV/T electricity": [m["E_el"] for m in A["months"]]}, index=MONTHS)
-st.bar_chart(mon, stack=False, sort=False)
+st.markdown("##### Annual production and primary energy savings by PV share")
+shares = []
+for share in (None, 0.0, 0.25, 0.5, 0.75, 1.0):
+    r = evaluate(spec, inp, beta, x_pv=share)
+    e, q = r["total"]["E_el"], r["total"]["Q"]
+    shares.append({
+        "Configuration": "A: 100% PV/T" if share is None else f"B: x = {share:.0%}",
+        "PV area (m²)": f"{r['area']:.0f} (PV/T)" if share is None else f"{share * r['area']:.0f}",
+        "Collector area (m²)": "same modules" if share is None else f"{(1 - share) * r['area']:.0f}",
+        "Electricity AC (MWh)": f"{e:.1f}", "Heat (MWh)": f"{q:.1f}", "Heat + electricity (MWh)": f"{e + q:.1f}",
+        "PES (MWh)": f"{r['total']['PES']:.1f}"})
+st.table(pd.DataFrame(shares).set_index("Configuration"))
+st.caption(f"β = {beta}°, {A['area']:.0f} m² of collector area. PES: primary energy savings. "
+           "x: PV share of the area in configuration B. This table shows fixed shares, so it only follows the slope.")
+
+st.markdown("#### ④ Monthly demand and solar supply")
+b_name = "100% collectors" if x == 0 else "100% PV" if x == 1 else f"{x:.0%} PV"
+monthly = []
+for name, a, b in [*zip(MONTHS, A["months"], B["months"]), ("Year", A["total"], B["total"])]:
+    monthly.append({"Month": name, "A: heat (MWh)": f"{a['Q']:.1f}", "A: electricity (MWh)": f"{a['E_el']:.1f}",
+                    f"B ({b_name}): heat (MWh)": f"{b['Q']:.1f}",
+                    f"B ({b_name}): electricity (MWh)": f"{b['E_el']:.1f}",
+                    "A: share of heat demand": f"{a['Q'] / a['D_heat']:.1%}",
+                    "A: share of electricity demand": f"{a['E_el'] / a['D_el']:.1%}"})
+st.table(pd.DataFrame(monthly).set_index("Month"))
+st.caption(f"Monthly solar supply at β = {beta}° and share of the measured demand of 2023 covered by configuration A.")
+
+names = ["Measured demand 2023", "A: PV/T", f"B: {b_name}"]
+bars = pd.DataFrame([{"Month": MONTHS[i], "Series": name, "Energy": kind, "MWh": value}
+                     for i, (a, b) in enumerate(zip(A["months"], B["months"]))
+                     for kind, values in (("Heat", (a["D_heat"], a["Q"], b["Q"])),
+                                          ("Electricity", (a["D_el"], a["E_el"], b["E_el"])))
+                     for name, value in zip(names, values)])
+
+
+def demand_chart(kind, title):
+    return alt.Chart(bars[bars["Energy"] == kind], title=title).mark_bar().encode(
+        x=alt.X("Month:N", sort=list(MONTHS), title=None),
+        xOffset=alt.XOffset("Series:N", sort=names),
+        y=alt.Y("MWh:Q", title="MWh per month", scale=alt.Scale(domain=[0, 120])),
+        color=alt.Color("Series:N", scale=alt.Scale(domain=names, range=["#a6a6a6", "#0fb78d", "#f4722b"]),
+                        legend=alt.Legend(orient="bottom", title=None)),
+        tooltip=["Month", "Series", alt.Tooltip("MWh:Q", format=".1f")])
+
+
+st.altair_chart(demand_chart("Heat", "(a) Heat"), width="stretch")
+st.altair_chart(demand_chart("Electricity", "(b) Electricity"), width="stretch")
+st.caption("Measured monthly demand of 2023 and solar supply of both configurations. Configuration B follows the "
+           "PV share slider.")
 
 with st.expander("Products and model parameters"):
     st.write(f"**PV:** {PV_DEFAULT.name}: η = {PV_DEFAULT.eta_ref:.2%}, μ = {PV_DEFAULT.mu * 100:.2f} %/K, "
