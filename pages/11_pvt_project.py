@@ -17,9 +17,20 @@ inp = load_inputs()
 lat = inp["site"]["lat"]
 init("pj_slope", 15)
 init("pj_x", 0.0)
-c1, c2 = st.columns(2)
-c1.slider("Slope β (°)", 10, 60, step=5, key="pj_slope")
-c2.slider("Configuration B: PV share x", 0.0, 1.0, step=0.05, key="pj_x")
+# Slider bar that stays at the top of the page while scrolling
+st.html("""<style>
+[data-testid="stLayoutWrapper"]:has(> .st-key-pj_controls), .st-key-pj_controls {
+    position: sticky; top: 3.75rem; z-index: 99;
+    background: light-dark(#ffffff, #171614);
+}
+.st-key-pj_controls {
+    padding: 0.5rem 0.75rem 1.1rem; border-bottom: 1px solid rgba(128, 128, 128, 0.35);
+}
+</style>""")
+with st.container(key="pj_controls"):
+    c1, c2 = st.columns(2)
+    c1.slider("Slope β (°)", 10, 60, step=5, key="pj_slope")
+    c2.slider("Configuration B: PV share x (rest: flat-plate collectors)", 0.0, 1.0, step=0.05, key="pj_x")
 beta, x = st.session_state["pj_slope"], st.session_state["pj_x"]
 
 
