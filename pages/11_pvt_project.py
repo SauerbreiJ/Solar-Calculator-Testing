@@ -171,6 +171,60 @@ st.table(pd.DataFrame(shares).set_index("Configuration"))
 st.caption(f"β = {beta}°, {A['area']:.0f} m² of collector area. PES: primary energy savings. "
            "x: PV share of the area in configuration B. This table shows fixed shares, so it only follows the slope.")
 
+st.markdown("##### Optimum slope")
+
+
+@st.cache_data
+def slope_study():
+    """Annual yield per m² and savings of the whole roof for slopes from 10° to 60°."""
+    per_m2, roof = [], []
+    for b in range(10, 61, 5):
+        s_b = per_m2_year(inp, b)
+        for name, tech, key in (("Flat plate, heat (50 °C)", "fpc_hi", "Q"), ("PV, electricity", "pv", "E_dc"),
+                                ("PV/T, electricity", "pvt", "E_dc"), ("PV/T, heat (30 °C)", "pvt", "Q")):
+            per_m2.append({"Slope β (°)": b, "Technology": name, "kWh/m²": sum(m[tech][key] for m in s_b)})
+        for name, share in (("A: PV/T", None), ("B: 100% collectors", 0.0), ("B: 100% PV", 1.0)):
+            r = evaluate(s_b, inp, b, x_pv=share)
+            roof.append({"Slope β (°)": b, "Configuration": name, "PES (MWh)": r["total"]["PES"],
+                         "Collector area (m²)": r["area"]})
+    return pd.DataFrame(per_m2), pd.DataFrame(roof)
+
+
+per_m2, roof = slope_study()
+slope_axis = alt.X("Slope β (°):Q", scale=alt.Scale(domain=[10, 60]), axis=alt.Axis(values=list(range(10, 61, 10))))
+marker = alt.Chart(pd.DataFrame({"Slope β (°)": [beta]})).mark_rule(strokeDash=[4, 4], color="#888").encode(x=slope_axis)
+c = st.columns(2)
+c[0].altair_chart(alt.Chart(per_m2, title="(a) Yield per m² of collector", height=440).mark_line(point=True).encode(
+    x=slope_axis, y=alt.Y("kWh/m²:Q", title="kWh/m² per year"),
+    color=alt.Color("Technology:N", legend=alt.Legend(orient="bottom", title=None, columns=1, labelLimit=300), scale=alt.Scale(
+        domain=["Flat plate, heat (50 °C)", "PV, electricity", "PV/T, electricity", "PV/T, heat (30 °C)"],
+        range=["#f4722b", "#2a7de1", "#8a5cd6", "#0fb78d"])),
+    tooltip=["Technology", "Slope β (°)", alt.Tooltip("kWh/m²:Q", format=".0f")]) + marker, width="stretch")
+c[1].altair_chart(alt.Chart(roof, title=f"(b) Whole {ROOF_AREA:.0f} m² roof", height=440).mark_line(point=True).encode(
+    x=slope_axis, y=alt.Y("PES (MWh):Q", title="PES (MWh per year)"),
+    color=alt.Color("Configuration:N", legend=alt.Legend(orient="bottom", title=None, columns=1, labelLimit=300), scale=alt.Scale(
+        domain=["A: PV/T", "B: 100% collectors", "B: 100% PV"], range=["#0fb78d", "#f4722b", "#2a7de1"])),
+    tooltip=["Configuration", "Slope β (°)", alt.Tooltip("PES (MWh):Q", format=".0f"),
+             alt.Tooltip("Collector area (m²):Q", format=".0f")]) + marker, width="stretch")
+st.caption("Per m², a collector yields most at medium slopes. On the fixed roof, steeper rows must stand further apart, "
+           "so fewer collectors fit and flatter slopes save more. The lower limit is 15°, so that rain can clean the "
+           "glass of the flat-plate collector. PES: primary energy savings. Dashed line: selected slope. PV and PV/T electricity almost coincide in (a).")
+
+st.markdown("##### Optimum area share")
+split_pes = pd.DataFrame([{"PV share x (%)": 5 * i, "Series": "Configuration B",
+                           "PES (MWh)": evaluate(spec, inp, beta, x_pv=i / 20)["total"]["PES"]} for i in range(21)])
+line_a = pd.DataFrame([{"PV share x (%)": v, "Series": "Configuration A (100% PV/T)", "PES (MWh)": A["total"]["PES"]}
+                       for v in (0, 100)])
+share_enc = dict(x=alt.X("PV share x (%):Q", title="PV share of the collector area in configuration B, x (%)"),
+                 y=alt.Y("PES (MWh):Q", title="Primary energy savings (MWh per year)", scale=alt.Scale(zero=True)),
+                 color=alt.Color("Series:N", legend=alt.Legend(orient="bottom", title=None, labelLimit=300), scale=alt.Scale(
+                     domain=["Configuration A (100% PV/T)", "Configuration B"], range=["#0fb78d", "#f4722b"])),
+                 tooltip=["Series", "PV share x (%)", alt.Tooltip("PES (MWh):Q", format=".1f")])
+st.altair_chart(alt.Chart(line_a).mark_line(strokeWidth=3).encode(**share_enc)
+                + alt.Chart(split_pes).mark_line(point=True).encode(**share_enc), width="stretch")
+st.caption(f"β = {beta}°. Best PV share in configuration B: {Bopt['x_pv']:.0%} "
+           f"({Bopt['total']['PES']:.1f} MWh per year). Configuration A: {A['total']['PES']:.1f} MWh per year.")
+
 st.markdown("#### ④ Monthly demand and solar supply")
 b_name = "100% collectors" if x == 0 else "100% PV" if x == 1 else f"{x:.0%} PV"
 monthly = []
