@@ -74,14 +74,54 @@ st.altair_chart(bars + line, width="stretch")
 st.caption(f"Radiation on the collector plane by component (β = {beta}°, HDKR) compared with the horizontal "
            "(black line, PVGIS TMY).")
 
-# Cell temperature of PV and PV/T (irradiance-weighted, °C)
-tc = pd.DataFrame([{"Month": MONTHS[i], "Module": m, "T_c (°C)": s_[k]["Tc"]}
-                   for i, s_ in enumerate(spec) for m, k in (("PV", "pv"), ("PV/T", "pvt"))])
-st.altair_chart(alt.Chart(tc).mark_line(point=True).encode(
-    x=alt.X("Month:N", sort=list(MONTHS), title=None), y=alt.Y("T_c (°C):Q"),
-    color=alt.Color("Module:N", legend=alt.Legend(orient="bottom", title=None)),
-    tooltip=["Month", "Module", alt.Tooltip("T_c (°C):Q", format=".1f")]), width="stretch")
-st.caption("Irradiance-weighted cell temperature of PV (NOCT model) and PV/T (cooled by the fluid while the pump runs).")
+st.markdown("##### Annual performance per m² of gross collector area")
+
+
+def year(tech, key):
+    return sum(m[tech][key] for m in spec)
+
+
+H_T = year("pv", "HT")
+perf = []
+for name, tech, e_key, q_key in (("PV (TOPCon)", "pv", "E_dc", None),
+                                 ("PV/T (unglazed, T_m = 30 °C)", "pvt", "E_dc", "Q"),
+                                 ("Flat-plate collector (T_m = 50 °C)", "fpc_hi", None, "Q"),
+                                 ("Flat-plate collector (T_m = 30 °C)", "fpc_lo", None, "Q")):
+    e = year(tech, e_key) if e_key else None
+    q = year(tech, q_key) if q_key else None
+    perf.append({"Technology": name, "Electricity DC (kWh/m²)": f"{e:.0f}" if e_key else "–",
+                 "Heat (kWh/m²)": f"{q:.0f}" if q_key else "–", "η_el": f"{e / H_T:.1%}" if e_key else "–",
+                 "η_th": f"{q / H_T:.1%}" if q_key else "–", "η_overall": f"{((e or 0) + (q or 0)) / H_T:.1%}"})
+st.table(pd.DataFrame(perf).set_index("Technology"))
+st.caption(f"Efficiencies are annual yields divided by the annual radiation on the collector plane, "
+           f"H_T = {H_T:,.0f} kWh/m² (β = {beta}°). Electricity before system losses.")
+
+st.markdown("##### Effect of cell temperature")
+cell = pd.DataFrame([{"Month": MONTHS[i], "Module": name, "T_c (°C)": m[tech]["Tc"],
+                      "η_el (%)": 100 * m[tech]["E_dc"] / m[tech]["HT"]}
+                     for i, m in enumerate(spec) for name, tech in (("PV", "pv"), ("PV/T", "pvt"))])
+
+
+def cell_chart(column, title, fmt):
+    return alt.Chart(cell, title=title).mark_line(point=True).encode(
+        x=alt.X("Month:N", sort=list(MONTHS), title=None),
+        y=alt.Y(f"{column}:Q", scale=alt.Scale(zero=False)),
+        color=alt.Color("Module:N", scale=alt.Scale(domain=["PV", "PV/T"], range=["#2a7de1", "#0fb78d"]),
+                        legend=alt.Legend(orient="bottom", title=None)),
+        tooltip=["Month", "Module", alt.Tooltip(f"{column}:Q", format=fmt)])
+
+
+c = st.columns(2)
+c[0].altair_chart(cell_chart("T_c (°C)", "(a) Cell temperature", ".1f"), width="stretch")
+c[1].altair_chart(cell_chart("η_el (%)", "(b) Electrical efficiency", ".2f"), width="stretch")
+cooler = [MONTHS[i] for i, m in enumerate(spec) if m["pvt"]["Tc"] < m["pv"]["Tc"] - 0.1]
+warmer = [MONTHS[i] for i, m in enumerate(spec) if m["pvt"]["Tc"] > m["pv"]["Tc"] + 0.1]
+diff = year("pvt", "E_dc") / year("pv", "E_dc") - 1
+st.write(f"PV/T cells are cooler than PV cells in: **{', '.join(cooler) or 'no month'}**; "
+         f"warmer in: **{', '.join(warmer) or 'no month'}**. "
+         f"Annual electricity of PV/T per m² compared with PV: **{diff:+.1%}**.")
+st.caption("Monthly values weighted by the irradiance. PV: NOCT model. PV/T: T_c = T_m + 5 K · G_T / 1000 while the pump "
+           "runs, otherwise like a PV module. Efficiency: η = η_ref [1 + μ (T_c − 25 °C)], including reflection losses.")
 
 st.markdown("#### ③ Comparison of the configurations (MWh per year)")
 tab = pd.DataFrame([
