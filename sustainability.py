@@ -1,7 +1,6 @@
-"""CO2 and cost evaluation for the PV/T project (work package iii).
+"""CO2 and cost evaluation for the PV/T project, based on the annual yields of solar/project.py.
 
-Put this file in the main folder of Solar-Calculator-Testing and run:  python sustainability.py
-It uses the annual yields of solar/project.py. Assumptions are listed in Table 1 of work package (iii).
+Used by the PV/T Project page. Can also be run on its own:  python sustainability.py
 """
 from solar.project import evaluate, load_inputs, per_m2_year
 
@@ -16,9 +15,9 @@ PRICE_HEAT = 0.07 / 0.95       # EUR/kWh, gas boiler
 WP_PV, WP_PVT = 220.2, 218.0   # W per m2 of module
 
 
-def indicators(spec, inp, x_pv=None):
+def indicators(spec, inp, x_pv=None, slope=SLOPE):
     """x_pv=None: configuration A (PV/T). x_pv=0...1: configuration B with this PV share."""
-    r = evaluate(spec, inp, SLOPE, x_pv)
+    r = evaluate(spec, inp, slope, x_pv)
     area, e, q = r["area"], r["total"]["E_el"] * 1000, r["total"]["Q"] * 1000   # m2, kWh
     if x_pv is None:
         invest = 547 * area
