@@ -74,24 +74,23 @@ class PVTModule:
     a0: float             # thermal zero-loss efficiency at the reference wind speed (PV at MPP)
     a1: float             # thermal loss coefficient at the reference wind speed [W/(m²K)]
     u_ref: float          # reference wind speed of a0, a1 [m/s]
-    bu: float             # wind dependence of a0 [s/m]
-    b2: float             # wind dependence of the losses [J/(m³K)]
+    a3: float             # wind dependence of the heat losses [J/(m³K)]
     dt_cell: float = 5.0  # cell − mean fluid temperature at 1000 W/m² [K] (assumption)
-    b0: float = 0.05
+    b0: float = 0.05      # ASHRAE IAM coefficient, electrical part
+    b0_th: float = 0.10   # ASHRAE IAM coefficient, thermal part (certificate: K = 0.94 at 50°)
 
 
 def pvt_point(g_t, g_eff, t_m, t_a, u, m: PVTModule):
     """
     One operating point of the unglazed PV/T.
-    Thermal (EN ISO 9806, unglazed): q = a0 (1 − bu (u − u_ref)) G_eff − (a1 + b2 (u − u_ref)) (T_m − T_a).
+    Thermal (EN ISO 9806, unglazed): q = a0 G_eff − [a1 + a3 (u − u_ref)] (T_m − T_a).
     The pump runs only if q > 0. Pump on: T_cell = T_m + dt_cell · G_T/1000.
     Pump off: no heat, the module behaves like a PV module (NMOT model).
     Returns (q_th [W/m²], eta_el [-], t_cell [°C], pump_on).
     """
     du = u - m.u_ref
-    a0 = m.a0 * (1.0 - m.bu * du)
-    a1 = max(m.a1 + m.b2 * du, 0.5 * m.a1)
-    q = a0 * g_eff - a1 * (t_m - t_a)
+    a1 = max(m.a1 + m.a3 * du, 0.5 * m.a1)
+    q = m.a0 * g_eff - a1 * (t_m - t_a)
     if q > 0:
         tc = t_m + m.dt_cell * g_t / 1000.0
         return q, pv_efficiency(m.eta_ref, m.mu, tc), tc, True
@@ -103,11 +102,11 @@ def pvt_point(g_t, g_eff, t_m, t_a, u, m: PVTModule):
 PV_DEFAULT = PVModule("JinkoSolar Tiger Neo JKM440N-54HL4R-B (n-type TOPCon)",
                       eta_ref=0.2202, mu=-0.0029, noct=45.0, area=1.762 * 1.134, p_stc=440.0)
 
-# a0 from the datasheet point 854.1 W/panel (1.95 m²) at ΔT = 20 K, G = 1000 W/m², u = 1.3 m/s with A1 = 11.73:
-# a0 = (854.1/1.95 + 11.73·20)/1000 = 0.672. bu, b2 (wind) from DualSun's earlier unglazed EN 12975 test.
+# a0, a1 per gross area at u = 1.3 m/s, PV at MPP: DualSun datasheet (854 W per module at T_m − T_a = 0 K).
+# a3 and the IAM: Solar Keymark certificate 011-7S3217 P (EN ISO 9806:2017); its a6 = 0, so a0 does not depend on wind.
 PVT_DEFAULT = PVTModule("DualSun SPRING4 425 TOPCon, insulated (unglazed PV/T)",
                         eta_ref=0.218, mu=-0.0031, noct=45.0, area=1.95, p_stc=425.0,
-                        a0=0.672, a1=11.73, u_ref=1.3, bu=0.028, b2=1.842)
+                        a0=0.438, a1=11.73, u_ref=1.3, a3=1.993)
 
 FPC_DEFAULT = FlatPlate("Bosch FCC 220-2V (glazed flat plate)",
                         eta0=0.705, a1=3.78, a2=0.011)

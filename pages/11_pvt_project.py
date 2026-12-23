@@ -113,6 +113,7 @@ with st.expander("Products and model parameters"):
     st.write(f"**PV:** {PV_DEFAULT.name}: η = {PV_DEFAULT.eta_ref:.2%}, μ = {PV_DEFAULT.mu * 100:.2f} %/K, "
              f"NOCT {PV_DEFAULT.noct:.0f} °C")
     st.write(f"**PV/T:** {PVT_DEFAULT.name}: η_el = {PVT_DEFAULT.eta_ref:.1%}, μ = {PVT_DEFAULT.mu * 100:.2f} %/K, "
-             f"a0 = {PVT_DEFAULT.a0}, a1 = {PVT_DEFAULT.a1} W/(m²K) at u = {PVT_DEFAULT.u_ref} m/s")
+             f"a0 = {PVT_DEFAULT.a0}, a1 = {PVT_DEFAULT.a1} W/(m²K) at u = {PVT_DEFAULT.u_ref} m/s, "
+             f"a3 = {PVT_DEFAULT.a3} J/(m³K)")
     st.write(f"**Flat plate:** {FPC_DEFAULT.name}: η0 = {FPC_DEFAULT.eta0}, a1 = {FPC_DEFAULT.a1}, "
              f"a2 = {FPC_DEFAULT.a2}")

@@ -160,7 +160,7 @@ def pvt_month(day, days, mod=PVT_DEFAULT, t_m=T_POOL):
         if h["GT"] <= 0:
             continue
         ge = g_eff(h, mod.b0)
-        qth, eta, tc, on = pvt_point(h["GT"], ge, t_m, h["Ta"], h["u"], mod)
+        qth, eta, tc, on = pvt_point(h["GT"], g_eff(h, mod.b0_th), t_m, h["Ta"], h["u"], mod)
         q += qth
         e += eta * ge
         wsum += h["GT"]

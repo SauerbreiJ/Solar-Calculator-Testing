@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from solar.project import (evaluate, ground_cover_ratio, load_inputs, per_m2_year, split_heat_demand,
                            demand_2023, SYS_LOSS)
-from solar.collectors import PV_DEFAULT, pv_efficiency
+from solar.collectors import PV_DEFAULT, PVT_DEFAULT, pv_efficiency, pvt_point
 
 INP = load_inputs()
 
@@ -48,3 +48,10 @@ def test_supply_never_exceeds_demand():
 
 def test_temperature_coefficient():
     assert math.isclose(pv_efficiency(0.22, -0.0029, 35), 0.22 * (1 - 0.029))
+
+
+def test_pvt_matches_certificate():
+    """Solar Keymark 011-7S3217 P: 854 / 625 / 167 W per collector at ΔT = 0 / 10 / 30 K (1000 W/m², 1.3 m/s)."""
+    for dt, p in ((0, 854), (10, 625), (30, 167)):
+        q, *_ = pvt_point(1000, 1000, 20 + dt, 20, 1.3, PVT_DEFAULT)
+        assert abs(q * PVT_DEFAULT.area - p) < 3
