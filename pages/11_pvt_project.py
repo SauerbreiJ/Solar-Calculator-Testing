@@ -56,11 +56,14 @@ st.markdown("#### ② Radiation and yields per m² collector")
 rows = []
 for i, s in enumerate(spec):
     d = s["day"]
-    rows.append({"Month": MONTHS[i], "K̄_T": d["KT"], "H̄_d/H̄": d["frac"], "H_T (kWh/m²)": s["pv"]["HT"],
-                 "PV E_dc": s["pv"]["E_dc"], "PV/T E_dc": s["pvt"]["E_dc"], "PV/T Q (30 °C)": s["pvt"]["Q"],
-                 "FPC Q (50 °C)": s["fpc_hi"]["Q"], "T_c PV (°C)": s["pv"]["Tc"], "T_c PV/T (°C)": s["pvt"]["Tc"]})
+    rows.append({"Month": MONTHS[i], "K̄_T (–)": d["KT"], "H̄_d/H̄ (–)": d["frac"], "H_T (kWh/m²)": s["pv"]["HT"],
+                 "PV E_dc (kWh/m²)": s["pv"]["E_dc"], "PV/T E_dc (kWh/m²)": s["pvt"]["E_dc"],
+                 "PV/T Q, 30 °C (kWh/m²)": s["pvt"]["Q"], "FPC Q, 50 °C (kWh/m²)": s["fpc_hi"]["Q"],
+                 "T_c PV (°C)": s["pv"]["Tc"], "T_c PV/T (°C)": s["pvt"]["Tc"]})
 df = pd.DataFrame(rows).set_index("Month")
 st.dataframe(df.style.format("{:.2f}"), width="stretch")
+st.caption("H_T, E_dc and Q are monthly totals per m² of gross collector area. E_dc is before system losses. "
+           "T_c is the irradiance-weighted mean cell temperature.")
 
 # Radiation on the collector plane by component, compared with the horizontal (kWh/m² per month)
 comp = []
