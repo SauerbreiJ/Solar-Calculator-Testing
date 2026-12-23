@@ -5,6 +5,7 @@ import streamlit as st
 from solar.collectors import FPC_DEFAULT, PV_DEFAULT, PVT_DEFAULT
 from solar.project import (DAYS, MONTHS, PEF_EL, PEF_HEAT, ROOF_AREA, best_split, evaluate, ground_cover_ratio,
                            load_inputs, per_m2_year)
+from sustainability import indicators
 from ui.widgets import init
 
 st.title("🏊 PV/T Project: Aquapark Brochów, Wrocław")
@@ -204,6 +205,47 @@ st.altair_chart(demand_chart("Heat", "(a) Heat"), width="stretch")
 st.altair_chart(demand_chart("Electricity", "(b) Electricity"), width="stretch")
 st.caption("Measured monthly demand of 2023 and solar supply of both configurations. Configuration B follows the "
            "PV share slider.")
+
+st.markdown("#### ⑤ Sustainability: CO₂ and costs")
+options = [("A: 100% PV/T", None), ("B: 100% collectors", 0.0), ("B: 50% PV / 50% collectors", 0.5),
+           ("B: 100% PV", 1.0)]
+if x not in (0.0, 0.5, 1.0):
+    options.insert(2 if x < 0.5 else 3, (f"B: {x:.0%} PV (slider)", x))
+sus = {name: indicators(spec, inp, share, beta) for name, share in options}
+st.table(pd.DataFrame([
+    {"Configuration": name, "CO₂ saving (t/a)": f"{r['co2_t']:.1f}",
+     "Carbon payback (years)": f"{r['carbon_payback']:.2f}", "Investment (k€)": f"{r['invest'] / 1000:.0f}",
+     "NPV over 25 years (k€)": f"{round(r['npv'] / 1000) + 0:.0f}", "Payback (years)": f"{r['payback']:.1f}"}
+    for name, r in sus.items()]).set_index("Configuration"))
+
+split = pd.DataFrame([{"x": s / 20, "Series": "Configuration B", **indicators(spec, inp, s / 20, beta)}
+                      for s in range(21)])
+points = pd.DataFrame([{"Series": "Configuration A (PV/T)", **sus["A: 100% PV/T"]}])
+for frame in (split, points):
+    frame["NPV (k€)"] = frame["npv"] / 1000
+scale = alt.Scale(domain=["Configuration A (PV/T)", "Configuration B"], range=["#0fb78d", "#f4722b"])
+axes = dict(x=alt.X("co2_t:Q", title="CO₂ saving (t per year)", scale=alt.Scale(zero=False, padding=20)),
+            y=alt.Y("NPV (k€):Q", title="NPV over 25 years (k€)"),
+            color=alt.Color("Series:N", scale=scale, legend=alt.Legend(orient="bottom", title=None)))
+tips = [alt.Tooltip("co2_t:Q", format=".1f", title="CO₂ saving (t/a)"), alt.Tooltip("NPV (k€):Q", format=".0f")]
+st.altair_chart(
+    alt.Chart(split).mark_line(point=True).encode(
+        **axes, order="x:Q", tooltip=[alt.Tooltip("x:Q", format=".0%", title="PV share x"), *tips])
+    + alt.Chart(points).mark_point(size=160, filled=True).encode(**axes, tooltip=tips), width="stretch")
+st.caption(f"β = {beta}°. Top right is best: high CO₂ saving and high profit. Configuration B runs from 100% collectors "
+           "(lowest CO₂ saving) to 100% PV.")
+with st.expander("Inputs and assumptions for CO₂ and costs"):
+    st.markdown("""
+- **Replaced energy:** grid electricity (0.553 kg CO₂/kWh, KOBiZE 2024) and heat from a gas boiler
+  (0.202 kg CO₂/kWh of fuel, η = 0.95)
+- **Manufacturing emissions:** PV 0.81 kg CO₂-eq/Wp, flat plate 104 kg/m², PV/T as PV plus 50 kg/m² (assumed)
+- **Investment:** PV €750/kWp, PV/T €547/m², flat plate €450/m² (assumed)
+- **Prices (assumed):** electricity €0.18/kWh, gas €0.07/kWh
+- **Operation (assumed):** 1% (PV) or 1.5% (PV/T, flat plate) of the investment per year; pump electricity 1.5% of the heat
+- **Lifetime (assumed):** 25 years, 5% discount rate, PV output −0.4% per year
+
+All solar energy is assumed to be used on site. The existing gas cogeneration of the pool is not considered.
+""")
 
 with st.expander("Products and model parameters"):
     st.write(f"**PV:** {PV_DEFAULT.name}: η = {PV_DEFAULT.eta_ref:.2%}, μ = {PV_DEFAULT.mu * 100:.2f} %/K, "
